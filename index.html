@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14" id="tc">
+<title>IPO Desk</title>
+<style>
+:root{--bg:#0B0F14;--card:#141A22;--line:#222B36;--tx:#E6EDF3;--mu:#8B97A6;--up:#22C55E;--dn:#EF4444;--am:#F59E0B;--onup:#052E16;--bd2:#2B3644;--nav:#0F141B;--okb:#0F3D22;--wtb:#3B2A06;--bdb:#3F1212;--gyb:#222B36}
+:root[data-theme=light]{--bg:#F3F5F8;--card:#FFFFFF;--line:#DDE3EA;--tx:#111827;--mu:#5B6675;--up:#15803D;--dn:#DC2626;--am:#B45309;--onup:#FFFFFF;--bd2:#C5CED8;--nav:#FFFFFF;--okb:#DCFCE7;--wtb:#FEF3C7;--bdb:#FEE2E2;--gyb:#E5E9EF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Roboto,"Noto Sans","Noto Sans Devanagari","Segoe UI",Arial,sans-serif;padding:env(safe-area-inset-top) 0 calc(66px + env(safe-area-inset-bottom))}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+header{padding:10px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header b{font-size:17px}.logo{width:28px;height:28px;border-radius:6px;background:var(--up);color:var(--onup);display:flex;align-items:center;justify-content:center;font-weight:700}
+.ib{width:40px;height:40px;border-radius:8px;border:0;background:none;color:var(--tx);font-size:22px}
+main{padding:12px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:2px 0}
+.mu{color:var(--mu)}.up{color:var(--up)}.dn{color:var(--dn)}.sm{font-size:12px}
+.pill{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:600;white-space:nowrap}
+.ok{background:var(--okb);color:var(--up)}.wt{background:var(--wtb);color:var(--am)}.bd{background:var(--bdb);color:var(--dn)}.gy{background:var(--gyb);color:var(--mu)}
+.seg{display:flex;justify-content:space-around;border-bottom:1px solid var(--line);margin-bottom:10px}
+.seg button{background:none;border:0;padding:8px 6px;font-weight:600;font-size:13px;color:var(--mu);border-bottom:2px solid transparent}
+.seg button.on{color:var(--tx);border-color:var(--up)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:12px;padding:6px 12px;border-radius:20px;border:1px solid var(--bd2);background:var(--bg);color:var(--tx)}
+.chip.on{background:var(--okb);border-color:var(--up);color:var(--up)}
+.bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--up)}
+input,select{width:100%;height:40px;background:var(--bg);color:var(--tx);border:1px solid var(--bd2);border-radius:8px;padding:0 10px;font-size:15px;margin:3px 0 8px}
+label{font-size:12px;color:var(--mu)}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;height:44px;border:0;border-radius:8px;background:var(--up);color:var(--onup);font-weight:600}
+.btn:disabled{opacity:.4}
+.b2{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--bd2);background:transparent;color:var(--tx);font-size:13px}
+.del{background:none;border:0;color:var(--dn);font-size:12px}
+.err{color:var(--dn);font-size:13px;min-height:18px;margin:0 0 6px}
+.empty{text-align:center;color:var(--mu);padding:26px 8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cb{width:20px;height:20px;margin:0;accent-color:var(--up)}
+.note{border:1px dashed var(--bd2);border-radius:10px;padding:10px;color:var(--mu);font-size:12px;margin-bottom:10px}
+.mk{padding:8px 14px 0}.mb{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--nav);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;height:54px;background:none;border:0;color:var(--mu);font-size:12px}
+nav button.on{color:var(--up);font-weight:600}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
+#dr{position:fixed;top:0;bottom:0;left:0;width:86%;max-width:340px;background:var(--bg);border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .2s;z-index:21;overflow-y:auto;padding:env(safe-area-inset-top) 14px 24px}
+body.m #ov{display:block}body.m #dr{transform:none}
+.sec{font-size:12px;font-weight:600;color:var(--mu);margin:16px 0 4px;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><button class="ib" data-a="menu" aria-label="Menu">&#9776;</button><div class="logo">I</div><b>IPO Desk</b></header>
+<div class="mk" id="mk"></div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="ov" data-a="menu"></div>
+<aside id="dr" aria-label="Menu"></aside>
+<script>
+const HI={"IPO":"IPO","Accounts":"खाते","Bids":"बिड","Allotment":"अलॉटमेंट","Sell":"बिक्री","OPEN":"खुले","UPCOMING":"आने वाले","CLOSED":"बंद","+ Add IPO":"+ IPO जोड़ें","Close":"बंद करें","IPO name":"IPO का नाम","Type":"प्रकार","Lot size":"लॉट साइज़","Open date":"खुलने की तारीख","Close date":"बंद होने की तारीख","Price band":"प्राइस बैंड","Issue size (optional)":"इश्यू साइज़ (वैकल्पिक)","GMP (optional)":"GMP (वैकल्पिक)","Allotment date":"अलॉटमेंट तारीख","Listing date (optional)":"लिस्टिंग तारीख (वैकल्पिक)","Save IPO":"IPO सेव करें","No IPO in this section.":"इस सेक्शन में कोई IPO नहीं है।","Date":"तारीख","to":"से","Issue size":"इश्यू साइज़","Listing":"लिस्टिंग","Apply status":"अप्लाई स्टेटस","Add accounts in the Accounts tab.":"खाते टैब में खाते जोड़ें।","Apply":"अप्लाई","Remove IPO":"IPO हटाएँ","+ Account":"+ खाता","Name":"नाम","Last 4 characters of PAN":"PAN के आख़िरी 4 अक्षर","Depository":"डिपॉज़िटरी","Broker":"ब्रोकर","API key or T-PIN is not saved here.":"यहाँ API key या T-PIN सेव नहीं होता।","Save account":"खाता सेव करें","No accounts yet.":"अभी कोई खाता नहीं है।","Open":"खोलें","Remove":"हटाएँ","Pending":"पेंडिंग","Success":"सफल","Failed":"फेल","Cancelled":"रद्द","Not yet":"बाकी","All":"सभी","Reset":"रीसेट","No bids in this filter.":"इस फ़िल्टर में कोई बिड नहीं।","App no.":"एप्लिकेशन नं.","Qty":"मात्रा","Open registrar site":"रजिस्ट्रार साइट खोलें","Accounts with a Success bid appear here (Bids tab).":"जिन खातों की बिड सफल है वे यहाँ दिखेंगे (बिड टैब)।","Allotted":"अलॉट हुआ","Not allotted":"अलॉट नहीं हुआ","Shares received":"कितने शेयर मिले","Accounts with allotted shares appear here (Allotment tab).":"जिन खातों में शेयर मिले हैं वे यहाँ दिखेंगे (अलॉटमेंट टैब)।","Sell price (limit)":"बिक्री भाव (लिमिट)","No account is ticked by default. Select only the accounts you want to sell from.":"कोई खाता अपने आप टिक नहीं होता। सिर्फ़ वही खाते चुनें जिनमें बेचना है।","shares":"शेयर","T-PIN done":"T-PIN हो गया","T-PIN pending":"T-PIN बाकी","accounts":"खाते","approx":"लगभग","View order list":"ऑर्डर लिस्ट देखें","Confirm list":"कन्फ़र्म लिस्ट","Orders are not sent from here yet. Open each broker from its button and sell there. Once broker API and a server are added, a 'Yes, sell in all' button will appear here.":"अभी ऑर्डर यहाँ से नहीं जाते। हर खाते के बटन से ब्रोकर खोलकर वहीं बेचें। ब्रोकर API और सर्वर जुड़ने के बाद यहाँ 'हाँ, सभी में बेचें' बटन आएगा।","Add an IPO in the IPO tab first.":"पहले IPO टैब में IPO जोड़ें।","Add an account in the Accounts tab first.":"पहले खाते टैब में खाता जोड़ें।","Name, open/close date, lot and price band are required":"नाम, खुलने/बंद होने की तारीख, लॉट और प्राइस बैंड ज़रूरी हैं","Close date cannot be before open date":"बंद होने की तारीख खुलने से पहले नहीं हो सकती","Enter name, last 4 of PAN and a valid UPI ID":"नाम, PAN के 4 अक्षर और सही UPI ID डालें","Limit of 100 accounts reached":"100 खातों की सीमा पूरी हो गई","Remove this IPO?":"यह IPO हटाना है?","Remove this account?":"यह खाता हटाना है?","Menu":"मेनू","Language":"भाषा","Theme":"थीम","Dark":"डार्क","Light":"लाइट","Broker API":"ब्रोकर API","Client ID":"क्लाइंट ID","Access token":"एक्सेस टोकन","Remember on this phone":"इस फ़ोन में याद रखें","Connect":"कनेक्ट करें","Disconnect":"डिस्कनेक्ट","Other brokers: coming soon":"दूसरे ब्रोकर: जल्द आएँगे","Connected":"कनेक्टेड","Not connected":"कनेक्ट नहीं है","Connect a broker API from the menu to see live market data.":"लाइव मार्केट डेटा के लिए मेनू से ब्रोकर API जोड़ें।","Fill client ID and token":"क्लाइंट ID और टोकन भरें","Updated":"अपडेट","Use a read-only/data token where possible. If not remembered, the token is lost when the app closes. Market data may need the broker's Data API plan.":"जहाँ हो सके सिर्फ़ डेटा वाला टोकन इस्तेमाल करें। 'याद रखें' बंद हो तो ऐप बंद होते ही टोकन हट जाता है। मार्केट डेटा के लिए ब्रोकर का Data API प्लान लग सकता है।","Refresh":"रिफ्रेश"};
+const BR={"Dhan":"https://web.dhan.co","Zerodha":"https://kite.zerodha.com","Upstox":"https://upstox.com","Angel One":"https://www.angelone.in","Fyers":"https://fyers.in"};
+const PK={"Dhan":["com.dhan.live"],"Zerodha":["com.zerodha.kite3"],"Upstox":["in.upstox.app","com.upstox.app"],"Angel One":["com.msf.angelmobile"],"Fyers":["com.fyers.mobile","com.fyers.android"]};
+const REG="https://www.bseindia.com/investors/appli_check.aspx";
+const KEY="ipodesk_v2",CK="ipodesk_cfg";
+let S={accounts:[],ipos:[],bids:{},edis:{}};
+let C={lang:"hi",theme:"dark",rem:false,cid:"",tok:""};
+let U={tab:"ipo",it:"open",ty:"Mainboard",sel:"",bf:"all",f1:false,f2:false,tick:{},conf:false,price:"",err:""};
+let M={q:null,t:null,err:"",busy:false},D={cid:"",tok:""};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+try{const r=localStorage.getItem(CK);if(r)C=Object.assign(C,JSON.parse(r))}catch(e){}
+D.cid=C.cid;D.tok=C.tok;
+const t=s=>C.lang==="hi"&&HI[s]?HI[s]:s;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveC=()=>{try{localStorage.setItem(CK,JSON.stringify({lang:C.lang,theme:C.theme,rem:C.rem,cid:C.rem?C.cid:"",tok:C.rem?C.tok:""}))}catch(e){}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const ist=i=>{const d=today();return d<i.open?"upcoming":d>i.close?"closed":"open"};
+const bid=(i,a)=>(S.bids[i]||{})[a]||{s:"none"};
+const setBid=(i,a,p)=>{S.bids[i]=S.bids[i]||{};S.bids[i][a]=Object.assign(bid(i,a),p);save()};
+const SL={none:["Not yet","bd"],pending:["Pending","wt"],success:["Success","ok"],failed:["Failed","bd"],cancelled:["Cancelled","gy"]};
+const pill=s=>`<span class="pill ${SL[s][1]}">${t(SL[s][0])}</span>`;
+const cur=()=>{if(!S.ipos.some(i=>i.id===U.sel))U.sel=(S.ipos[0]||{}).id||"";return S.ipos.find(i=>i.id===U.sel)};
+const sel=()=>`<select data-f="sel" aria-label="IPO">${S.ipos.map(i=>`<option value="${i.id}"${i.id===U.sel?" selected":""}>${esc(i.name)}</option>`).join("")}</select>`;
+const brokerOpts=()=>Object.keys(BR).map(k=>`<option>${k}</option>`).join("");
+const $=id=>document.getElementById(id);
+const val=id=>($(id).value||"").trim();
+
+function openBroker(b){
+  const P=(window.Capacitor&&window.Capacitor.Plugins)||{},L=P.AppLauncher,Br=P.Browser,list=PK[b]||[];
+  (async()=>{
+    if(L){for(const p of list){try{const r=await L.openUrl({url:p});if(r&&r.completed)return}catch(e){}}}
+    if(Br){try{await Br.open({url:BR[b]});return}catch(e){}}
+    window.open(BR[b],"_blank");
+  })();
+}
+function openUrl(u){const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;if(B){B.open({url:u}).catch(()=>window.open(u,"_blank"))}else window.open(u,"_blank")}
+
+/* ---------- market data (Dhan) ---------- */
+const IDX=[["NIFTY 50","13"],["BANK NIFTY","25"],["SENSEX","51"]];
+async function fetchMkt(){
+  if(!C.cid||!C.tok||M.busy)return;
+  M.busy=true;rMk();
+  try{
+    const r=await fetch("https://api.dhan.co/v2/marketfeed/ohlc",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","access-token":C.tok,"client-id":C.cid},body:JSON.stringify({IDX_I:[13,25,51]})});
+    let j={};try{j=await r.json()}catch(e){}
+    if(!r.ok)throw new Error(j.errorMessage||j.errorCode||("HTTP "+r.status));
+    const d=((j.data||{}).IDX_I)||{};
+    M.q=IDX.map(p=>{const x=d[p[1]]||{},lp=x.last_price,c=x.ohlc&&x.ohlc.close;return{n:p[0],lp:lp,ch:(lp&&c)?(lp-c)/c*100:null}});
+    M.t=new Date();M.err="";
+  }catch(e){M.err=String(e.message||e).slice(0,140)}
+  M.busy=false;rMk();
+}
+function rMk(){
+  const el=$("mk");
+  if(!C.cid||!C.tok){el.innerHTML=`<div class="note" style="margin:0 0 4px;cursor:pointer" data-a="menu">${t("Connect a broker API from the menu to see live market data.")}</div>`;return}
+  let h="";
+  if(M.err)h+=`<p class="err" style="margin:0 0 4px">${esc(M.err)}</p>`;
+  if(M.q){
+    h+=`<div class="g3">${M.q.map(x=>`<div class="mb"><div class="mu" style="font-size:11px">${x.n}</div><div class="mono" style="font-size:14px;font-weight:600">${x.lp!=null?Number(x.lp).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"-"}</div><div class="mono ${x.ch>=0?"up":"dn"}" style="font-size:11px">${x.ch==null?"":(x.ch>=0?"+":"")+x.ch.toFixed(2)+"%"}</div></div>`).join("")}</div>`;
+    h+=`<div class="row mu sm" style="margin-top:4px"><span>${t("Updated")} ${M.t?M.t.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):""}</span><button class="del" style="color:var(--up)" data-a="mref">${t("Refresh")}</button></div>`;
+  }else if(!M.err)h+=`<div class="mu sm">...</div>`;
+  el.innerHTML=h;
+}
+setInterval(()=>{if(C.cid&&C.tok&&!document.hidden)fetchMkt()},15000);
+
+/* ---------- views ---------- */
+function vIpo(){
+  const list=S.ipos.filter(i=>ist(i)===U.it&&i.type===U.ty);
+  let h=`<div class="seg">${["open","upcoming","closed"].map(k=>`<button data-a="it" data-x="${k}" class="${U.it===k?"on":""}">${t(k.toUpperCase())}</button>`).join("")}</div>
+  <div class="row"><div class="chips" style="margin:0">${["Mainboard","SME"].map(k=>`<button class="chip${U.ty===k?" on":""}" data-a="ty" data-x="${k}">${k}</button>`).join("")}</div><button class="b2" data-a="f1">${U.f1?t("Close"):t("+ Add IPO")}</button></div>`;
+  if(U.f1)h+=`<div class="card" style="margin-top:10px"><label for="n">${t("IPO name")}</label><input id="n" placeholder="Company IPO">
+  <div class="g2"><div><label for="ty">${t("Type")}</label><select id="ty"><option>Mainboard</option><option>SME</option></select></div><div><label for="lot">${t("Lot size")}</label><input id="lot" inputmode="numeric" placeholder="78"></div></div>
+  <div class="g2"><div><label for="od">${t("Open date")}</label><input id="od" type="date"></div><div><label for="cd">${t("Close date")}</label><input id="cd" type="date"></div></div>
+  <div class="g2"><div><label for="bd">${t("Price band")}</label><input id="bd" placeholder="181-191"></div><div><label for="is">${t("Issue size (optional)")}</label><input id="is" placeholder="360 cr"></div></div>
+  <div class="g2"><div><label for="gm">${t("GMP (optional)")}</label><input id="gm" placeholder="+20"></div><div><label for="ad">${t("Allotment date")}</label><input id="ad" type="date"></div></div>
+  <label for="ld">${t("Listing date (optional)")}</label><input id="ld" type="date"><p class="err">${esc(U.err)}</p><button class="btn" data-a="addipo">${t("Save IPO")}</button></div>`;
+  h+=`<div style="margin-top:10px">`;
+  if(!list.length)h+=`<div class="empty">${t("No IPO in this section.")}</div>`;
+  list.forEach(i=>{
+    const n=S.accounts.filter(a=>bid(i.id,a.id).s!=="none").length,tt=S.accounts.length,nx=S.accounts.find(a=>bid(i.id,a.id).s==="none");
+    const R=(k,v)=>v?`<div class="row mu"><span>${t(k)}</span><span class="mono" style="color:var(--tx)">${esc(v)}</span></div>`:"";
+    h+=`<div class="card"><div class="row"><b style="font-size:15px">${esc(i.name)}</b><span class="pill ${ist(i)==="open"?"ok":ist(i)==="upcoming"?"wt":"bd"}">${i.type}</span></div>
+    ${R("Date",i.open+" "+t("to")+" "+i.close)}${R("Price band",i.band)}${R("Lot size",i.lot)}${R("Issue size",i.issue)}${R("GMP",i.gmp)}${R("Allotment",i.allot)}${R("Listing",i.list)}
+    <div class="row mu" style="margin-top:8px"><span>${t("Apply status")}</span><span class="mono" style="color:var(--tx)">${n} / ${tt}</span></div><div class="bar"><i style="width:${tt?Math.round(n/tt*100):0}%"></i></div>
+    <div class="chips" style="margin-top:0">${S.accounts.map(a=>{const d=bid(i.id,a.id).s!=="none";return `<button class="chip${d?" on":""}" data-a="chip" data-x="${i.id}" data-y="${a.id}">${d?"✓ ":""}${esc(a.name)}</button>`}).join("")||`<span class="mu sm">${t("Add accounts in the Accounts tab.")}</span>`}</div>
+    ${nx?`<button class="btn" data-a="apply" data-x="${nx.broker}">${t("Apply")}: ${esc(nx.name)} (${esc(nx.broker)})</button>`:""}
+    <div style="text-align:right"><button class="del" data-a="delipo" data-x="${i.id}">${t("Remove IPO")}</button></div></div>`;
+  });
+  return h+"</div>";
+}
+function vAcc(){
+  let h=`<div class="row" style="margin-bottom:8px"><b style="font-size:15px">${t("Accounts")} (${S.accounts.length}/100)</b><button class="b2" data-a="f2">${U.f2?t("Close"):t("+ Account")}</button></div>`;
+  if(U.f2)h+=`<div class="card"><label for="an">${t("Name")}</label><input id="an" placeholder="Bhai">
+  <label for="ap">${t("Last 4 characters of PAN")}</label><input id="ap" maxlength="4" class="mono" placeholder="234F">
+  <div class="g2"><div><label for="ad2">${t("Depository")}</label><select id="ad2"><option>CDSL</option><option>NSDL</option></select></div><div><label for="ab">${t("Broker")}</label><select id="ab">${brokerOpts()}</select></div></div>
+  <label for="au">UPI ID</label><input id="au" class="mono" placeholder="name@bank">
+  <div class="note">${t("API key or T-PIN is not saved here.")}</div><p class="err">${esc(U.err)}</p><button class="btn" data-a="addacc">${t("Save account")}</button></div>`;
+  if(!S.accounts.length)return h+`<div class="empty">${t("No accounts yet.")}</div>`;
+  S.accounts.forEach(a=>{h+=`<div class="card"><div class="row"><b>${esc(a.name)}</b><span class="pill gy">${esc(a.depo)}</span></div>
+  <div class="row mu"><span>PAN</span><span class="mono" style="color:var(--tx)">....${esc(a.pan)}</span></div><div class="row mu"><span>${t("Broker")}</span><span style="color:var(--tx)">${esc(a.broker)}</span></div><div class="row mu"><span>UPI</span><span class="mono" style="color:var(--tx)">${esc(a.upi)}</span></div>
+  <div class="row" style="margin-top:6px"><button class="b2" data-a="apply" data-x="${esc(a.broker)}">${esc(a.broker)} ${t("Open")}</button><button class="del" data-a="delacc" data-x="${a.id}">${t("Remove")}</button></div></div>`});
+  return h;
+}
+function vBids(){
+  const i=cur();if(!i)return `<div class="empty">${t("Add an IPO in the IPO tab first.")}</div>`;if(!S.accounts.length)return `<div class="empty">${t("Add an account in the Accounts tab first.")}</div>`;
+  let h=sel()+`<div class="chips">${["all","success","pending","failed","cancelled"].map(k=>`<button class="chip${U.bf===k?" on":""}" data-a="bf" data-x="${k}">${k==="all"?t("All"):t(SL[k][0])}</button>`).join("")}</div>`;
+  const L=S.accounts.filter(a=>U.bf==="all"||bid(i.id,a.id).s===U.bf);
+  if(!L.length)h+=`<div class="empty">${t("No bids in this filter.")}</div>`;
+  L.forEach(a=>{const b=bid(i.id,a.id);
+    h+=`<div class="card"><div class="row"><b>${esc(a.name)} · ${esc(a.broker)}</b>${pill(b.s)}</div>
+    <div class="chips">${["pending","success","failed","cancelled","none"].map(k=>`<button class="chip${b.s===k?" on":""}" data-a="bst" data-x="${i.id}" data-y="${a.id}" data-z="${k}">${k==="none"?t("Reset"):t(SL[k][0])}</button>`).join("")}</div>
+    <div class="g2"><div><label>${t("App no.")}</label><input class="mono" data-f="app" data-x="${i.id}" data-y="${a.id}" value="${esc(b.app||"")}"></div><div><label>${t("Qty")}</label><input class="mono" inputmode="numeric" data-f="qty" data-x="${i.id}" data-y="${a.id}" value="${esc(b.qty||i.lot||"")}"></div></div></div>`});
+  return h;
+}
+function vAllot(){
+  const i=cur();if(!i)return `<div class="empty">${t("Add an IPO in the IPO tab first.")}</div>`;
+  const L=S.accounts.filter(a=>bid(i.id,a.id).s==="success");
+  let h=sel()+`<button class="btn" data-a="reg" style="margin-bottom:10px">${t("Open registrar site")}</button>`;
+  if(!L.length)return h+`<div class="empty">${t("Accounts with a Success bid appear here (Bids tab).")}</div>`;
+  const n=L.filter(a=>bid(i.id,a.id).r==="allot").length;
+  h+=`<div class="row mu" style="margin-bottom:8px"><span>${t("Allotted")}</span><span class="mono" style="color:var(--tx)">${n} / ${L.length}</span></div>`;
+  L.forEach(a=>{const b=bid(i.id,a.id);
+    h+=`<div class="card"><div class="row"><b>${esc(a.name)} · ${esc(a.broker)}</b><span class="pill ${b.r==="allot"?"ok":b.r==="no"?"gy":"wt"}">${b.r==="allot"?t("Allotted"):b.r==="no"?t("Not allotted"):t("Pending")}</span></div>
+    <div class="chips"><button class="chip${b.r==="allot"?" on":""}" data-a="res" data-x="${i.id}" data-y="${a.id}" data-z="allot">${t("Allotted")}</button><button class="chip${b.r==="no"?" on":""}" data-a="res" data-x="${i.id}" data-y="${a.id}" data-z="no">${t("Not allotted")}</button></div>
+    ${b.r==="allot"?`<label>${t("Shares received")}</label><input class="mono" inputmode="numeric" data-f="aq" data-x="${i.id}" data-y="${a.id}" value="${esc(b.q||i.lot||"")}">`:""}</div>`});
+  return h;
+}
+function vSell(){
+  const i=cur();if(!i)return `<div class="empty">${t("Add an IPO in the IPO tab first.")}</div>`;
+  const L=S.accounts.filter(a=>bid(i.id,a.id).r==="allot"&&+bid(i.id,a.id).q>0);
+  let h=sel();
+  if(!L.length)return h+`<div class="empty">${t("Accounts with allotted shares appear here (Allotment tab).")}</div>`;
+  h+=`<div class="card"><label for="pr">${t("Sell price (limit)")}</label><input id="pr" class="mono" inputmode="decimal" data-f="price" value="${esc(U.price)}" placeholder="212.00"></div>
+  <div class="note">${t("No account is ticked by default. Select only the accounts you want to sell from.")}</div>`;
+  let n=0,q=0;const T=today();
+  L.forEach(a=>{const b=bid(i.id,a.id),k=i.id+a.id,on=!!U.tick[k],ed=S.edis[k]===T;if(on){n++;q+=+b.q}
+    h+=`<div class="card"><div class="row"><label style="display:flex;align-items:center;gap:10px;color:var(--tx);font-size:14px"><input type="checkbox" class="cb" data-f="tick" data-k="${k}"${on?" checked":""}><b>${esc(a.name)}</b> <span class="mu sm">${esc(a.broker)}</span></label><span class="mono">${esc(b.q)} ${t("shares")}</span></div>
+    <div class="row" style="margin-top:6px"><button class="chip${ed?" on":""}" data-a="edis" data-x="${k}">${ed?"✓ "+t("T-PIN done"):t("T-PIN pending")}</button><button class="b2" data-a="apply" data-x="${esc(a.broker)}">${esc(a.broker)} ${t("Open")}</button></div></div>`});
+  const v=q*(parseFloat(U.price)||0);
+  h+=`<div class="row" style="margin:6px 0 10px"><span class="mu">${n} ${t("accounts")} · ${q} ${t("shares")}</span><span class="mono">${v?t("approx")+" "+Math.round(v).toLocaleString("en-IN"):""}</span></div>
+  <button class="btn" data-a="conf"${n&&parseFloat(U.price)>0?"":" disabled"}>${U.conf?t("Close"):t("View order list")}</button>`;
+  if(U.conf)h+=`<div class="card" style="margin-top:10px"><b>${t("Confirm list")}</b>${L.filter(a=>U.tick[i.id+a.id]).map(a=>{const ok=S.edis[i.id+a.id]===T;return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(a.name)} · ${esc(a.broker)}</span><span class="mono">${esc(bid(i.id,a.id).q)} @ ${esc(U.price)} ${ok?"":`<span class="dn">${t("T-PIN pending")}</span>`}</span></div>`}).join("")}
+  <div class="note" style="margin:10px 0 0">${t("Orders are not sent from here yet. Open each broker from its button and sell there. Once broker API and a server are added, a 'Yes, sell in all' button will appear here.")}</div></div>`;
+  return h;
+}
+const V={ipo:vIpo,acc:vAcc,bids:vBids,allot:vAllot,sell:vSell};
+const TABS=[["ipo","IPO"],["acc","Accounts"],["bids","Bids"],["allot","Allotment"],["sell","Sell"]];
+function render(){
+  $("app").innerHTML=V[U.tab]();
+  $("nav").innerHTML=TABS.map(x=>`<button data-a="tab" data-x="${x[0]}" class="${U.tab===x[0]?"on":""}">${t(x[1])}</button>`).join("");
+}
+function rDr(msg){
+  const on=!!(C.cid&&C.tok);
+  $("dr").innerHTML=`<div class="row" style="padding:14px 0 4px"><b style="font-size:17px">${t("Menu")}</b><button class="ib" data-a="menu" aria-label="Close">&#10005;</button></div>
+  <div class="sec">${t("Language")}</div><div class="chips"><button class="chip${C.lang==="hi"?" on":""}" data-a="lang" data-x="hi">हिन्दी</button><button class="chip${C.lang==="en"?" on":""}" data-a="lang" data-x="en">English</button></div>
+  <div class="sec">${t("Theme")}</div><div class="chips"><button class="chip${C.theme==="dark"?" on":""}" data-a="theme" data-x="dark">${t("Dark")}</button><button class="chip${C.theme==="light"?" on":""}" data-a="theme" data-x="light">${t("Light")}</button></div>
+  <div class="sec">${t("Broker API")}</div>
+  <div class="row"><select id="mb" aria-label="${t("Broker")}" style="width:60%"><option>Dhan</option></select><span class="pill ${on?"ok":"gy"}">${on?t("Connected"):t("Not connected")}</span></div>
+  <div class="mu sm" style="margin-bottom:8px">${t("Other brokers: coming soon")}</div>
+  <label for="mc">${t("Client ID")}</label><input id="mc" class="mono" data-f="dcid" value="${esc(D.cid)}" autocomplete="off">
+  <label for="mt">${t("Access token")}</label><input id="mt" class="mono" type="password" data-f="dtok" value="${esc(D.tok)}" autocomplete="off">
+  <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox" class="cb" data-f="drem"${C.rem?" checked":""}> ${t("Remember on this phone")}</label>
+  <p class="err">${esc(msg||"")}</p>
+  <div class="g2"><button class="btn" data-a="conn">${t("Connect")}</button><button class="b2" style="height:44px" data-a="disc">${t("Disconnect")}</button></div>
+  <div class="note" style="margin-top:12px">${t("Use a read-only/data token where possible. If not remembered, the token is lost when the app closes. Market data may need the broker's Data API plan.")}</div>`;
+}
+function applyCfg(){
+  document.documentElement.setAttribute("data-theme",C.theme);
+  document.documentElement.lang=C.lang==="hi"?"hi":"en";
+  $("tc").setAttribute("content",C.theme==="light"?"#F3F5F8":"#0B0F14");
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;
+  const a=el.dataset.a,x=el.dataset.x,y=el.dataset.y,z=el.dataset.z;U.err="";
+  if(a==="menu"){document.body.classList.toggle("m");if(document.body.classList.contains("m"))rDr();return}
+  if(a==="lang"){C.lang=x;saveC();render();rMk();rDr();return}
+  if(a==="theme"){C.theme=x;saveC();applyCfg();rDr();return}
+  if(a==="conn"){
+    D.cid=$("mc").value.trim();D.tok=$("mt").value.trim();
+    if(!D.cid||!D.tok){rDr(t("Fill client ID and token"));return}
+    C.cid=D.cid;C.tok=D.tok;saveC();M.q=null;M.err="";rMk();fetchMkt();document.body.classList.remove("m");return;
+  }
+  if(a==="disc"){C.cid="";C.tok="";D.cid="";D.tok="";M.q=null;M.err="";saveC();rMk();rDr();return}
+  if(a==="mref"){fetchMkt();return}
+  if(a==="tab"){U.tab=x;U.conf=false}
+  else if(a==="it")U.it=x;else if(a==="ty")U.ty=x;
+  else if(a==="f1")U.f1=!U.f1;else if(a==="f2")U.f2=!U.f2;
+  else if(a==="bf")U.bf=x;
+  else if(a==="conf")U.conf=!U.conf;
+  else if(a==="apply"){openBroker(x);return}
+  else if(a==="reg"){openUrl(REG);return}
+  else if(a==="chip")setBid(x,y,{s:bid(x,y).s==="none"?"pending":"none"});
+  else if(a==="bst")setBid(x,y,{s:z});
+  else if(a==="res"){const i=S.ipos.find(p=>p.id===x);setBid(x,y,{r:z,q:z==="allot"?(bid(x,y).q||i.lot||""):0})}
+  else if(a==="edis"){S.edis[x]=S.edis[x]===today()?"":today();save()}
+  else if(a==="delipo"){if(!confirm(t("Remove this IPO?")))return;S.ipos=S.ipos.filter(p=>p.id!==x);delete S.bids[x];save()}
+  else if(a==="delacc"){if(!confirm(t("Remove this account?")))return;S.accounts=S.accounts.filter(p=>p.id!==x);save()}
+  else if(a==="addipo"){
+    const n=val("n"),od=val("od"),cd=val("cd"),lot=val("lot"),bd=val("bd");
+    if(!n||!od||!cd||!lot||!bd){U.err=t("Name, open/close date, lot and price band are required");render();return}
+    if(cd<od){U.err=t("Close date cannot be before open date");render();return}
+    const ip={id:uid(),name:n,type:val("ty"),open:od,close:cd,band:bd,lot:lot,issue:val("is"),gmp:val("gm"),allot:val("ad"),list:val("ld")};
+    S.ipos.unshift(ip);save();U.f1=false;U.ty=ip.type;U.it=ist(ip);U.sel=ip.id;
+  }
+  else if(a==="addacc"){
+    const n=val("an"),p=val("ap").toUpperCase(),u=val("au");
+    if(!n||p.length!==4||u.indexOf("@")<1){U.err=t("Enter name, last 4 of PAN and a valid UPI ID");render();return}
+    if(S.accounts.length>=100){U.err=t("Limit of 100 accounts reached");render();return}
+    S.accounts.push({id:uid(),name:n,pan:p,depo:val("ad2"),broker:val("ab"),upi:u});save();U.f2=false;
+  }
+  render();
+});
+document.addEventListener("input",e=>{const f=e.target.dataset.f;if(f==="dcid")D.cid=e.target.value;else if(f==="dtok")D.tok=e.target.value});
+document.addEventListener("change",e=>{
+  const el=e.target,f=el.dataset.f;if(!f)return;
+  if(f==="drem"){C.rem=el.checked;saveC();return}
+  if(f==="dcid"||f==="dtok")return;
+  if(f==="sel"){U.sel=el.value;U.conf=false;U.tick={}}
+  else if(f==="price")U.price=el.value;
+  else if(f==="tick")U.tick[el.dataset.k]=el.checked;
+  else if(f==="app"){setBid(el.dataset.x,el.dataset.y,{app:el.value.trim()});return}
+  else if(f==="qty"){setBid(el.dataset.x,el.dataset.y,{qty:el.value.trim()});return}
+  else if(f==="aq")setBid(el.dataset.x,el.dataset.y,{q:Math.max(0,parseInt(el.value,10)||0)});
+  render();
+});
+applyCfg();render();rMk();if(C.cid&&C.tok)fetchMkt();
+</script>
+</body>
+</html>

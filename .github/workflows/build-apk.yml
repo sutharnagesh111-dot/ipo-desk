@@ -1,0 +1,48 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: index.html check karo
+        run: |
+          test -f index.html || (echo "index.html repository ke root me nahi mili" && exit 1)
+          grep -q "</html>" index.html || (echo "index.html adhuri hai" && exit 1)
+          mkdir -p www
+          cp index.html www/index.html
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android project banao
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app-launcher@6 @capacitor/browser@6
+          npx cap init "IPO Desk" com.nagesh.ipodesk --web-dir www
+          node -e "const fs=require('fs');const f='capacitor.config.json';const c=JSON.parse(fs.readFileSync(f,'utf8'));c.plugins=Object.assign(c.plugins||{},{CapacitorHttp:{enabled:true}});fs.writeFileSync(f,JSON.stringify(c,null,2))"
+          npx cap add android
+          npx cap sync
+          sed -i 's|<application|<queries><package android:name="com.dhan.live"/><package android:name="com.zerodha.kite3"/><package android:name="in.upstox.app"/><package android:name="com.upstox.app"/><package android:name="com.msf.angelmobile"/><package android:name="com.fyers.mobile"/><package android:name="com.fyers.android"/></queries><application|' android/app/src/main/AndroidManifest.xml
+          grep -c "<queries>" android/app/src/main/AndroidManifest.xml
+
+      - name: APK build karo
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipo-desk-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
